@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NSE 8 / FCX Çalışma Rehberi — FCX Study TR</title>
+<meta name="description" content="Fortinet NSE 8 (FCX) için Türkçe, detaylı, interaktif çalışma rehberi: sınav formatı, 12 haftalık plan, konu modülleri, CLI hile kağıdı.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#000;--panel:#0a0a0a;--panel2:#111;--line:#1d1d1d;--line2:#2a2a2a;
+  --text:#d4d4d4;--muted:#8a8a8a;--white:#fff;
+  --green:#00ff41;--green2:#00c032;--greenbg:rgba(0,255,65,.07);
+  --red:#ff4d4d;--amber:#ffb020;--cyan:#38d9f5;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 var(--sans)}
+a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+::selection{background:var(--green);color:#000}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:#222;border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--green2)}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:16px;padding:10px 20px;max-width:1500px;margin:0 auto}
+.brand{font:700 15px var(--mono);color:var(--green);white-space:nowrap}
+.brand span{color:var(--muted);font-weight:400}
+.progress{flex:1;display:flex;align-items:center;gap:10px;min-width:120px}
+.bar{flex:1;height:6px;background:#111;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green2),var(--green));box-shadow:0 0 10px var(--green);transition:width .4s}
+.pct{font:600 12px var(--mono);color:var(--green);min-width:40px;text-align:right}
+.btn{font:600 12px var(--mono);background:#000;color:var(--green);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--green);box-shadow:0 0 8px rgba(0,255,65,.3);text-decoration:none}
+.menu-btn{display:none}
+
+/* layout */
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1500px;margin:0 auto}
+nav.side{position:sticky;top:53px;height:calc(100vh - 53px);overflow:auto;border-right:1px solid var(--line);padding:18px 14px 40px}
+.search{width:100%;background:#050505;border:1px solid var(--line2);color:var(--white);font:13px var(--mono);padding:9px 10px;border-radius:6px;outline:none;margin-bottom:14px}
+.search:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(0,255,65,.15)}
+.side h4{font:600 11px var(--mono);color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:16px 8px 6px}
+.side a{display:flex;justify-content:space-between;gap:8px;font:13px var(--mono);color:#a3a3a3;padding:5px 8px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.side a:hover{color:var(--white);background:#0d0d0d;text-decoration:none}
+.side a.active{color:var(--green);border-left-color:var(--green);background:var(--greenbg)}
+.side a small{color:#555}
+.side a.done small{color:var(--green)}
+main{padding:28px 40px 120px;min-width:0}
+.content{max-width:980px}
+
+/* hero */
+.hero{border:1px solid var(--line2);border-radius:10px;padding:28px;background:radial-gradient(ellipse at top right,rgba(0,255,65,.08),transparent 60%),#050505;margin-bottom:26px;position:relative;overflow:hidden}
+.hero pre{margin:0 0 12px;font:12px/1.05 var(--mono);color:var(--green);text-shadow:0 0 8px rgba(0,255,65,.45);overflow:hidden}
+.hero h1{font:700 28px/1.25 var(--sans);color:var(--white);margin:0 0 8px}
+.hero p{margin:0;color:var(--muted);max-width:720px}
+.cursor{display:inline-block;width:9px;height:1em;background:var(--green);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.stat{border:1px solid var(--line2);border-radius:8px;padding:12px;background:#000}
+.stat b{display:block;font:700 20px var(--mono);color:var(--green)}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* sections */
+section.mod{border:1px solid var(--line);border-radius:10px;margin:0 0 16px;background:var(--panel)}
+section.mod>header{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
+section.mod>header:hover{background:#0e0e0e;border-radius:10px}
+section.mod>header .num{font:700 12px var(--mono);color:#000;background:var(--green);border-radius:4px;padding:2px 7px}
+section.mod>header h2{margin:0;font:600 18px var(--sans);color:var(--white);flex:1}
+section.mod>header .tag{font:11px var(--mono);color:var(--muted);border:1px solid var(--line2);border-radius:20px;padding:2px 9px}
+section.mod>header .chev{font:14px var(--mono);color:var(--muted);transition:transform .2s}
+section.mod.closed>header .chev{transform:rotate(-90deg)}
+section.mod.closed>.body{display:none}
+.body{padding:4px 22px 20px;border-top:1px solid var(--line)}
+h3{font:600 15px var(--mono);color:var(--green);margin:22px 0 8px}
+h3::before{content:'## ';color:#3a3a3a}
+p{margin:8px 0}
+ul,ol{padding-left:22px;margin:8px 0}li{margin:3px 0}
+strong{color:var(--white)}
+code{font:13px var(--mono);color:var(--cyan);background:#0f0f0f;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line2);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#0d0d0d;color:var(--green);font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+td code{white-space:nowrap}
+
+/* code blocks */
+.code{position:relative;margin:12px 0;border:1px solid var(--line2);border-radius:8px;background:#000}
+.code .ttl{display:flex;justify-content:space-between;align-items:center;font:11px var(--mono);color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--line);background:#070707;border-radius:8px 8px 0 0}
+.code .ttl::before{content:'● ● ●';color:#333;letter-spacing:2px;margin-right:10px}
+.code .ttl span{flex:1}
+.code pre{margin:0;padding:12px 14px;overflow:auto;font:13px/1.6 var(--mono);color:#e6e6e6}
+.code pre .c{color:#5d6b5f}
+.copy{font:11px var(--mono);background:#000;color:var(--green);border:1px solid var(--line2);border-radius:4px;padding:2px 8px;cursor:pointer}
+.copy:hover{border-color:var(--green)}
+
+/* callouts */
+.note{border-left:3px solid var(--green);background:var(--greenbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0}
+.warn{border-left:3px solid var(--amber);background:rgba(255,176,32,.07);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0}
+.trap{border-left:3px solid var(--red);background:rgba(255,77,77,.07);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0}
+.note b,.warn b,.trap b{font-family:var(--mono);font-size:12px}
+.note b{color:var(--green)}.warn b{color:var(--amber)}.trap b{color:var(--red)}
+
+/* checklist */
+.check{list-style:none;padding:0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:6px}
+.check li:hover{background:#0d0d0d}
+.check input{appearance:none;flex:none;width:17px;height:17px;margin-top:4px;border:1px solid #444;border-radius:4px;background:#000;cursor:pointer;display:grid;place-content:center}
+.check input:checked{border-color:var(--green);background:var(--green);box-shadow:0 0 8px rgba(0,255,65,.5)}
+.check input:checked::after{content:'✓';color:#000;font:700 12px var(--mono)}
+.check input:checked+label{color:#6b6b6b;text-decoration:line-through}
+.check label{cursor:pointer}
+
+/* week plan */
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin:12px 0}
+.week{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;background:#050505}
+.week h5{margin:0 0 4px;font:600 13px var(--mono);color:var(--green)}
+.week p{margin:0;font-size:13.5px;color:#bdbdbd}
+
+/* quiz */
+.qa{border:1px solid var(--line2);border-radius:8px;margin:8px 0;background:#050505}
+.qa summary{cursor:pointer;padding:10px 14px;font-weight:500;color:var(--white);list-style:none}
+.qa summary::before{content:'[?] ';font-family:var(--mono);color:var(--green)}
+.qa[open] summary::before{content:'[✓] '}
+.qa div{padding:0 14px 12px;color:#bdbdbd;border-top:1px dashed var(--line2)}
+
+.hidden{display:none!important}
+mark{background:var(--green);color:#000;border-radius:2px}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
+#toTop{position:fixed;right:20px;bottom:20px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+#toTop.show{opacity:1;pointer-events:auto}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .topbar-in{gap:8px;padding:10px 12px}
+  #toggleAll{display:none}
+  .progress{min-width:60px}
+  table{display:block;overflow-x:auto}
+  section.mod>header .tag{display:none}
+  .body{padding:4px 14px 16px}
+  nav.side{position:fixed;left:0;top:53px;width:290px;background:#000;z-index:60;transform:translateX(-100%);transition:transform .25s}
+  nav.side.open{transform:none;box-shadow:0 0 40px #000}
+  .menu-btn{display:inline-block}
+  main{padding:20px 14px 100px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .hero pre{display:none}
+  .brand span{display:none}
+}
+@media print{
+  .topbar,nav.side,#toTop,.copy{display:none!important}
+  .wrap{display:block}section.mod.closed>.body{display:block}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="topbar-in">
+  <button class="btn menu-btn" id="menuBtn" aria-label="Menü">☰</button>
+  <div class="brand">root@fcx:~$ <span>./nse8-guide</span></div>
+  <div class="progress" title="İşaretlediğin maddelere göre ilerleme (tarayıcında saklanır)">
+    <div class="bar"><i id="barFill"></i></div><div class="pct" id="pct">0%</div>
+  </div>
+  <button class="btn" id="toggleAll">[ tümünü aç/kapat ]</button>
+  <a class="btn" href="index.html">← portal</a>
+</div></div>
+
+<div class="wrap">
+<nav class="side" id="side">
+  <input class="search" id="search" type="search" placeholder="> grep konu... (/)" autocomplete="off">
+  <div id="toc"></div>
+</nav>
+
+<main><div class="content">
+
+<div class="hero">
+<pre>
+ ███╗   ██╗███████╗███████╗     █████╗     ██╗███████╗ ██████╗██╗  ██╗
+ ████╗  ██║██╔════╝██╔════╝    ██╔══██╗   ██╔╝██╔════╝██╔════╝╚██╗██╔╝
+ ██╔██╗ ██║███████╗█████╗      ╚█████╔╝  ██╔╝ █████╗  ██║      ╚███╔╝
+ ██║╚██╗██║╚════██║██╔══╝      ██╔══██╗ ██╔╝  ██╔══╝  ██║      ██╔██╗
+ ██║ ╚████║███████║███████╗    ╚█████╔╝██╔╝   ██║     ╚██████╗██╔╝ ██╗
+ ╚═╝  ╚═══╝╚══════╝╚══════╝     ╚════╝ ╚═╝    ╚═╝      ╚═════╝╚═╝  ╚═╝</pre>
+  <h1>NSE 8 / FCX Çalışma Rehberi<span class="cursor"></span></h1>
+  <p>NSE 7 seviyesinden NSE 8 pratik sınavına geçiş için Türkçe, uygulamaya dönük rehber. Her modülde <strong>ne bilmen gerektiği</strong>, <strong>örnek konfigürasyon</strong>, <strong>doğrulama/debug komutları</strong>, <strong>sınav tuzakları</strong> ve işaretleyebileceğin bir <strong>lab kontrol listesi</strong> var. İlerlemen tarayıcında saklanır.</p>
+  <div class="stats">
+    <div class="stat"><b>12</b><span>teknik modül</span></div>
+    <div class="stat"><b>12</b><span>haftalık plan</span></div>
+    <div class="stat"><b id="statTotal">0</b><span>lab görevi</span></div>
+    <div class="stat"><b id="statQa">0</b><span>troubleshooting senaryosu</span></div>
+  </div>
+</div>
+
+<!-- ================= 00 SINAV ================= -->
+<section class="mod" id="sinav" data-title="Sınav formatı (2026)">
+<header><span class="num">00</span><h2>Sınav formatı — 2026 değişikliği</h2><span class="tag">önce oku</span><span class="chev">▾</span></header>
+<div class="body">
+<div class="warn"><b>DİKKAT —</b> Fortinet sertifika programı 2026'da yeniden yapılandırıldı (FCF/FCA/FCP/FCSS/FCX adları yerine tekrar <strong>NSE 1–8</strong> numaralandırması). Aşağıdaki bilgiler Aralık 2026 itibarıyla resmi Fortinet sayfaları ve topluluk kaynaklarından derlendi; kaynaklar arasında tarih ve detay farkları var. Kayıt olmadan önce <a href="https://www.fortinet.com/nse-training-update" target="_blank" rel="noopener">fortinet.com/nse-training-update</a> ve <a href="https://training.fortinet.com/local/staticpage/view.php?page=fcx_cybersecurity" target="_blank" rel="noopener">resmi FCX sayfasını</a> mutlaka kontrol et.</div>
+
+<h3>Eski format (sona erdi)</h3>
+<table>
+<tr><th>Sınav</th><th>Kod</th><th>Durum</th></tr>
+<tr><td>Written (yazılı)</td><td><code>NSE8_812</code></td><td>Son teslim: 31 Aralık 2025</td></tr>
+<tr><td>Practical (pratik, 1 gün / 2 oturum)</td><td><code>NSE8_870</code></td><td>Son teslim: 15 Mart 2026</td></tr>
+<tr><td>Recertification (yazılı)</td><td><code>NSE8_813</code></td><td>Sadece 2026 / 2027 başında yenileyecek mevcut FCX sahipleri için, 31 Ocak 2027'ye kadar</td></tr>
+</table>
+
+<h3>Yeni format: NSE 8 (4. nesil)</h3>
+<ul>
+<li><strong>Yazılı sınav yok.</strong> İlk sertifika için sadece pratik modüller var: <code>NSE8_88x</code> serisi.</li>
+<li><strong>Core modül + 1 uzmanlık (elective) modülü.</strong> Uzmanlık alanları: <em>Secure Networking</em>, <em>Application Security</em>, <em>Security Operations</em>.</li>
+<li><strong>Teslim:</strong> Core modül seçili Fortinet ofislerinde/etkinliklerinde yerinde; elective modüller yerinde veya ProctorU ile online.</li>
+<li><strong>Ön koşul:</strong> Geçerli NSE 4 + NSE 5 veya NSE 6 + NSE 7 (topluluk kaynakları NSE 4 ve NSE 7 için 7.6+ diyor; NSE 7, NSE 5/6 ile aynı track'te olmalı).</li>
+<li><strong>Puanlama:</strong> Bazı görevlerde kısmi puan, yanlış cevaba ceza yok, sonuç raporu sadece geçti/kaldı.</li>
+<li><strong>Tekrar:</strong> Denemeler arasında 30 gün.</li>
+<li><strong>Süre / görev sayısı:</strong> Resmi sayfada "modül başına duyurulacak". Topluluk kaynakları modül başına ~4 saat diyor (doğrulanmadı).</li>
+</ul>
+
+<h3>Bu rehber hangi sınava göre?</h3>
+<p>Core modül ve <strong>Secure Networking</strong> uzmanlığı bu reponun odağı olan network security alanıyla örtüşüyor. Rehberdeki 12 teknik modül, eski NSE8_870 pratik sınavının konu başlıkları (SD-WAN, dinamik routing, VPN, ZTNA, HA, merkezi yönetim, troubleshooting) ile NSE 7 Enterprise Firewall / SD-WAN müfredatı üzerine kuruldu. Bunlar yeni Core modülün de temel taşları.</p>
+
+<div class="note"><b>SINAVIN RUHU —</b> Pratik sınavda sana çalışan bir şey kurdurmakla kalmaz, <strong>kasıtlı olarak bozulmuş</strong> bir topolojiyi düzelttirir: MTU uyumsuzluğu, yanlış proposal, eksik route, asimetrik trafik, yanlış SD-WAN kuralı sırası... GUI'nin sana söylemediğini CLI debug'ı söyler. Bu rehberdeki her modülde "Doğrula" ve "Tuzaklar" bölümleri bu yüzden var.</div>
+</div>
+</section>
+
+<!-- ================= 01 PLAN ================= -->
+<section class="mod" id="plan" data-title="12 haftalık plan">
+<header><span class="num">01</span><h2>12 haftalık çalışma planı</h2><span class="tag">yol haritası</span><span class="chev">▾</span></header>
+<div class="body">
+<p>Haftada ~10–15 saat lab varsayımıyla. Her hafta sonunda ilgili modülün kontrol listesini <strong>sıfırdan, notsuz</strong> kurabiliyor olmalısın.</p>
+<div class="weeks">
+<div class="week"><h5>Hafta 1 — Lab & temel</h5><p>EVE-NG/GNS3 lab kurulumu, FortiGate/FMG/FAZ VM'leri. Life of a packet, <code>debug flow</code>, sniffer refleksi.</p></div>
+<div class="week"><h5>Hafta 2 — Routing temelleri</h5><p>Static, distance/priority, policy route, ECMP, RPF kontrolü, BFD.</p></div>
+<div class="week"><h5>Hafta 3 — OSPF</h5><p>Alanlar, LSA tipleri, stub/NSSA, redistribution, summary, MTU/EXSTART sorunları.</p></div>
+<div class="week"><h5>Hafta 4 — BGP</h5><p>iBGP/eBGP, route-map, community, route reflector, neighbor-group/range, graceful restart.</p></div>
+<div class="week"><h5>Hafta 5 — IPsec</h5><p>IKEv1/v2, dialup, net-device, NAT-T, DPD, faz 1/2 debug. Aggregate ve redundant tüneller.</p></div>
+<div class="week"><h5>Hafta 6 — ADVPN</h5><p>Hub & spoke + iBGP RR, shortcut oluşumu, <code>add-route</code>/<code>exchange-interface-ip</code>, ADVPN 2.0.</p></div>
+<div class="week"><h5>Hafta 7 — SD-WAN</h5><p>Zone/member, health-check, SLA, kural modları, route-tag, BGP ile SLA entegrasyonu.</p></div>
+<div class="week"><h5>Hafta 8 — HA & VDOM</h5><p>FGCP A-P/A-A, override, monitor, FGSP, VRRP. VDOM, inter-VDOM link, transparent mode.</p></div>
+<div class="week"><h5>Hafta 9 — Merkezi yönetim</h5><p>FortiManager ADOM, policy package, provisioning/CLI şablonları, metadata değişkenleri; FortiAnalyzer.</p></div>
+<div class="week"><h5>Hafta 10 — Kimlik & ZTNA</h5><p>LDAP/RADIUS/SAML/FSSO, FortiAuthenticator, EMS tag'leri, ZTNA access proxy.</p></div>
+<div class="week"><h5>Hafta 11 — Güvenlik & performans</h5><p>SSL inspection, IPS, app control, flow vs proxy. NP/CP offload, conserve mode, session tablosu.</p></div>
+<div class="week"><h5>Hafta 12 — Mock exam</h5><p>Bütün topolojiyi zaman tutarak kur + birine 5 hata koydur, sen bul. Zaman yönetimi provası.</p></div>
+</div>
+<ul class="check" data-mod="plan">
+<li><input type="checkbox" id="p1"><label for="p1">Lab ortamını kurdum (en az 4 FortiGate, 1 FortiManager, 1 FortiAnalyzer, 1 Linux istemci/sunucu)</label></li>
+<li><input type="checkbox" id="p2"><label for="p2">FortiOS 7.4/7.6 Administration Guide'ı sık kullanılanlara ekledim, arama yapmayı pratik ettim</label></li>
+<li><input type="checkbox" id="p3"><label for="p3">Her hafta için kendi notlarımı/kendi config snippet'lerimi tutuyorum</label></li>
+<li><input type="checkbox" id="p4"><label for="p4">En az 2 tam mock exam yaptım (zaman tutarak)</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 02 LAB ================= -->
+<section class="mod" id="lab" data-title="Lab ortamı">
+<header><span class="num">02</span><h2>Lab ortamı kurulumu</h2><span class="tag">altyapı</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Önerilen topoloji</h3>
+<div class="code"><div class="ttl"><span>topology.txt</span><button class="copy">copy</button></div><pre>
+                 [ INTERNET-SIM / ISP1 ]   [ ISP2 ]
+                        |                     |
+                   port1|                port2|
+                 +------+---------------------+------+
+                 |      HUB-FGT  (HA: HUB-A / HUB-B) |---- [FMG] [FAZ]
+                 +------+---------------------+------+
+                        |  IPsec overlay (ADVPN + iBGP RR)
+          +-------------+--------------+
+          |                            |
+   +------+------+              +------+------+
+   |  SPOKE1-FGT |  ADVPN  <--> |  SPOKE2-FGT |
+   +------+------+  shortcut    +------+------+
+          |                            |
+     [LAN1 / PC1]                 [LAN2 / PC2 + EMS client]
+</pre></div>
+<ul>
+<li><strong>Hipervizör:</strong> EVE-NG (Community yeterli) veya GNS3. 32 GB RAM rahat çalışma sağlar.</li>
+<li><strong>İmajlar:</strong> FortiGate-VM, FortiManager-VM, FortiAnalyzer-VM — Fortinet support portalından. Değerlendirme lisansları kısıtlı (CPU/RAM, bazı özellikler); NFR veya partner lisansı varsa onu kullan.</li>
+<li><strong>Linux:</strong> Basit bir Debian/Alpine — <code>iperf3</code>, <code>curl</code>, <code>nginx</code> ile trafik üret.</li>
+<li><strong>WAN simülasyonu:</strong> Bir ara Linux router üzerinde <code>tc qdisc ... netem delay 120ms loss 5%</code> ile SLA ihlali üret — SD-WAN testinin en iyi yolu.</li>
+</ul>
+<div class="code"><div class="ttl"><span>linux-wan-sim.sh</span><button class="copy">copy</button></div><pre><span class="c"># ISP1 hattını kötüleştir (SD-WAN failover testi)</span>
+tc qdisc add dev eth1 root netem delay 150ms 20ms loss 3%
+<span class="c"># Geri al</span>
+tc qdisc del dev eth1 root</pre></div>
+<ul class="check" data-mod="lab">
+<li><input type="checkbox" id="l1"><label for="l1">Tüm VM'ler açılıyor, yönetim ağı üzerinden erişilebiliyor</label></li>
+<li><input type="checkbox" id="l2"><label for="l2">Config yedeği/snapshot alıp geri yükleyebiliyorum (hata sonrası hızlı reset için)</label></li>
+<li><input type="checkbox" id="l3"><label for="l3">netem ile gecikme/kayıp üretebiliyorum</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 03 PACKET FLOW ================= -->
+<section class="mod" id="packet" data-title="Life of a packet & debug flow">
+<header><span class="num">03</span><h2>Life of a packet & debug flow</h2><span class="tag">en kritik</span><span class="chev">▾</span></header>
+<div class="body">
+<p>FortiGate'te bir paketin yolunu ezbere bilmek, sınavdaki her troubleshooting görevinin temelidir.</p>
+<h3>Sıralama (basitleştirilmiş, NP offload yokken)</h3>
+<ol>
+<li><strong>Ingress:</strong> DoS policy → IP integrity / header kontrolü → IPsec decrypt (gerekirse) → <strong>Destination NAT (VIP)</strong></li>
+<li><strong>Routing kararı:</strong> policy route → SD-WAN kuralları → routing tablosu; aynı anda <strong>RPF (reverse path) kontrolü</strong></li>
+<li><strong>Stateful inspection:</strong> firewall policy eşleşmesi, session oluşturma, kimlik doğrulama</li>
+<li><strong>UTM / NGFW:</strong> flow-based (IPS motoru) veya proxy-based (WAD) inceleme</li>
+<li><strong>Egress:</strong> Source NAT → IPsec encrypt → traffic shaping → çıkış</li>
+</ol>
+<div class="note"><b>REFLEKS —</b> "Trafik geçmiyor" dendiğinde ilk 60 saniyede: sniffer ile paket geliyor mu? → debug flow ile hangi fonksiyonda düşüyor? → policy/route/NAT düzelt.</div>
+
+<h3>debug flow — standart kalıp</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>diagnose debug reset
+diagnose debug flow filter clear
+diagnose debug flow filter addr 10.1.1.10
+diagnose debug flow filter proto 1          <span class="c"># 1=ICMP 6=TCP 17=UDP</span>
+diagnose debug flow show function-name enable
+diagnose debug flow show iprope enable      <span class="c"># policy eşleşme detayı</span>
+diagnose debug console timestamp enable
+diagnose debug flow trace start 50
+diagnose debug enable
+<span class="c"># ... trafiği üret ...</span>
+diagnose debug disable
+diagnose debug flow trace stop</pre></div>
+
+<h3>Kritik çıktı mesajları</h3>
+<table>
+<tr><th>Mesaj</th><th>Anlamı</th><th>Bak</th></tr>
+<tr><td><code>Denied by forward policy check (policy 0)</code></td><td>Eşleşen policy yok → implicit deny</td><td>Policy, src/dst interface, address objeleri</td></tr>
+<tr><td><code>reverse path check fail, drop</code></td><td>RPF: dönüş rotası başka arayüzden</td><td>Routing tablosu, asimetrik yol, <code>src-check</code></td></tr>
+<tr><td><code>no matching IPsec selector, drop</code></td><td>Faz 2 selector'ü trafiği kapsamıyor</td><td>Phase2 src/dst subnet</td></tr>
+<tr><td><code>find a route: ... via ...</code></td><td>Seçilen egress arayüz</td><td>Beklenen arayüz mü? SD-WAN kuralı?</td></tr>
+<tr><td><code>DNAT x.x.x.x:p -&gt; y.y.y.y:p</code></td><td>VIP uygulandı</td><td>Port forwarding, VIP objesi</td></tr>
+<tr><td><code>SNAT ... -&gt; ...</code></td><td>Source NAT uygulandı</td><td>IP pool, policy NAT ayarı</td></tr>
+<tr><td><code>Allowed by Policy-X</code></td><td>Policy eşleşti</td><td>Doğru policy mi? Sıra?</td></tr>
+</table>
+
+<h3>Sniffer</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>diagnose sniffer packet any 'host 10.1.1.10 and icmp' 4 0 l
+<span class="c"># verbose: 1=header 3=hex+ascii 4=header+interface adı  | count 0=sınırsız | l=absolute zaman</span>
+diagnose sniffer packet port1 'udp port 500 or udp port 4500' 4 0 l
+diagnose sniffer packet any 'tcp[13] &amp; 2 != 0' 4 20      <span class="c"># sadece SYN</span></pre></div>
+
+<h3>Session tablosu</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>diagnose sys session filter clear
+diagnose sys session filter dst 10.2.2.20
+diagnose sys session filter dport 443
+diagnose sys session list
+diagnose sys session clear       <span class="c"># DİKKAT: filtre yoksa TÜM session'ları siler</span>
+diagnose sys session stat</pre></div>
+
+<div class="trap"><b>TUZAK —</b> NP ile offload edilmiş session'lar debug flow'da görünmez (sadece ilk paket görünür). Debug sırasında policy'de <code>set auto-asic-offload disable</code> yap, işin bitince geri aç.</div>
+<div class="trap"><b>TUZAK —</b> Filtresiz <code>debug flow</code> üretim cihazında CPU'yu yorar; sınavda da çıktıyı okunamaz hale getirir. Her zaman filtre + trace sayısı.</div>
+
+<ul class="check" data-mod="packet">
+<li><input type="checkbox" id="pk1"><label for="pk1">Paket akış sırasını kağıda ezbere çizebiliyorum</label></li>
+<li><input type="checkbox" id="pk2"><label for="pk2">Policy deny, RPF drop ve IPsec selector drop'u debug flow ile ayrı ayrı yeniden üretip okudum</label></li>
+<li><input type="checkbox" id="pk3"><label for="pk3">Sniffer verbose seviyelerini ve BPF filtrelerini rahat kullanıyorum</label></li>
+<li><input type="checkbox" id="pk4"><label for="pk4">Offload kapatıp/açıp debug farkını gördüm</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 04 ROUTING ================= -->
+<section class="mod" id="routing" data-title="Routing temelleri">
+<header><span class="num">04</span><h2>Routing temelleri: static, PBR, ECMP, BFD</h2><span class="tag">core</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Rota seçimi</h3>
+<ul>
+<li><strong>Distance</strong> (administrative distance): düşük kazanır. Varsayılanlar: connected 0, static 10, eBGP 20, OSPF 110, iBGP 200.</li>
+<li><strong>Priority</strong>: aynı distance'a sahip static rotalarda düşük priority tercih edilir — iki rota da tabloda kalır (yedek rota tabloda "aktif ama tercihsiz" kalır). Bu RPF için önemlidir.</li>
+<li>Aynı distance + aynı priority → <strong>ECMP</strong>. Yük dağıtımı: <code>config system settings → set v4-ecmp-mode source-ip-based | weight-based | usage-based | source-dest-ip-based</code>.</li>
+<li><strong>Policy route</strong> routing tablosundan önce değerlendirilir; SD-WAN kuralları da policy route gibi çalışır (<code>diagnose firewall proute list</code>).</li>
+</ul>
+<div class="code"><div class="ttl"><span>static + link-monitor</span><button class="copy">copy</button></div><pre>config router static
+    edit 1
+        set gateway 203.0.113.1
+        set device "port1"
+        set distance 10
+    next
+    edit 2
+        set gateway 198.51.100.1
+        set device "port2"
+        set distance 10
+        set priority 5          <span class="c"># yedek: aynı distance, daha yüksek priority</span>
+    next
+end
+config system link-monitor
+    edit "ISP1-mon"
+        set srcintf "port1"
+        set server "8.8.8.8"
+        set gateway-ip 203.0.113.1
+        set failtime 3
+        set recoverytime 5
+    next
+end</pre></div>
+
+<h3>BFD</h3>
+<div class="code"><div class="ttl"><span>BFD</span><button class="copy">copy</button></div><pre>config system settings
+    set bfd enable
+end
+config system interface
+    edit "port1"
+        set bfd enable
+    next
+end
+config router bgp
+    config neighbor
+        edit "10.0.0.2"
+            set bfd enable
+        next
+    end
+end
+get router info bfd neighbor</pre></div>
+
+<h3>Doğrula</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>get router info routing-table all
+get router info routing-table details 10.2.2.0/24
+get router info routing-table database      <span class="c"># aktif olmayan (inactive) rotalar dahil</span>
+get router info kernel
+diagnose firewall proute list                <span class="c"># policy route + SD-WAN kuralları</span>
+diagnose ip rtcache list</pre></div>
+<div class="trap"><b>TUZAK —</b> Yedek rotayı daha yüksek <em>distance</em> ile tanımlarsan tabloya hiç girmez; dönüş trafiği o arayüzden gelirse <strong>RPF drop</strong> olur. Yedek WAN için genelde aynı distance + yüksek priority kullanılır.</div>
+<ul class="check" data-mod="routing">
+<li><input type="checkbox" id="r1"><label for="r1">Distance vs priority farkını routing-table database çıktısında gösterebiliyorum</label></li>
+<li><input type="checkbox" id="r2"><label for="r2">Link-monitor ile otomatik failover kurdum ve test ettim</label></li>
+<li><input type="checkbox" id="r3"><label for="r3">Policy route ile belirli bir kaynağı farklı ISP'ye yönlendirdim</label></li>
+<li><input type="checkbox" id="r4"><label for="r4">BFD'yi BGP ile birlikte çalıştırdım</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 05 OSPF ================= -->
+<section class="mod" id="ospf" data-title="OSPF">
+<header><span class="num">05</span><h2>OSPF</h2><span class="tag">dinamik routing</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Bilmen gerekenler</h3>
+<ul>
+<li>Komşuluk durumları: Down → Init → 2-Way → ExStart → Exchange → Loading → <strong>Full</strong>.</li>
+<li>Komşuluk için eşleşmesi gerekenler: area ID, hello/dead interval, authentication, subnet/mask, stub flag, <strong>MTU</strong> (ExStart/Exchange'de takılır).</li>
+<li>LSA tipleri: 1 router, 2 network, 3 summary, 4 ASBR summary, 5 external, 7 NSSA external.</li>
+<li>Stub / totally stub / NSSA, area range ile özetleme, redistribute + route-map.</li>
+<li>Broadcast ağlarda DR/BDR; IPsec tüneli üzerinde <code>network-type point-to-point</code> veya <code>point-to-multipoint</code>.</li>
+</ul>
+<div class="code"><div class="ttl"><span>OSPF</span><button class="copy">copy</button></div><pre>config router ospf
+    set router-id 1.1.1.1
+    config area
+        edit 0.0.0.0
+        next
+        edit 0.0.0.10
+            set type nssa
+        next
+    end
+    config ospf-interface
+        edit "to-core"
+            set interface "port3"
+            set network-type point-to-point
+            set mtu-ignore enable          <span class="c"># sadece gerekiyorsa! kök neden MTU ise düzelt</span>
+            set authentication message-digest
+            config md5-keys
+                edit 1
+                    set key-string ********
+                next
+            end
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.0.0.0 255.255.255.0
+            set area 0.0.0.0
+        next
+    end
+    config redistribute "connected"
+        set status enable
+        set routemap "RM-CONNECTED"
+    end
+end</pre></div>
+<h3>Doğrula / debug</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>get router info ospf neighbor
+get router info ospf interface port3
+get router info ospf database brief
+get router info ospf status
+diagnose ip router ospf all enable
+diagnose ip router ospf level info
+diagnose debug enable</pre></div>
+<div class="trap"><b>TUZAK —</b> Komşuluk <strong>ExStart/Exchange</strong>'te takılıyorsa %90 MTU. IPsec üzerindeki OSPF'te tünel MTU'su fiziksel arayüzden küçüktür.</div>
+<ul class="check" data-mod="ospf">
+<li><input type="checkbox" id="o1"><label for="o1">Çok alanlı OSPF (area 0 + NSSA) kurdum</label></li>
+<li><input type="checkbox" id="o2"><label for="o2">MTU mismatch hatası üretip debug ile teşhis ettim</label></li>
+<li><input type="checkbox" id="o3"><label for="o3">Route-map ile seçici redistribution yaptım</label></li>
+<li><input type="checkbox" id="o4"><label for="o4">Area range ile özetleme yaptım ve database'de doğruladım</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 06 BGP ================= -->
+<section class="mod" id="bgp" data-title="BGP">
+<header><span class="num">06</span><h2>BGP</h2><span class="tag">dinamik routing</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Bilmen gerekenler</h3>
+<ul>
+<li><strong>Best path sırası (özet):</strong> weight → local-preference → yerel olarak üretilmiş → AS-path kısa → origin → MED → eBGP &gt; iBGP → IGP metriği → router-id.</li>
+<li>iBGP full-mesh zorunluluğu → <strong>route reflector</strong> (ADVPN'de hub = RR).</li>
+<li><strong>neighbor-group + neighbor-range:</strong> dinamik spoke komşulukları (dialup tünelleri için).</li>
+<li>Route-map ile set/match: community, local-preference, AS-path prepend, route-tag (SD-WAN ile eşleştirme için).</li>
+<li><code>soft-reconfiguration enable</code> olmadan <code>received-routes</code> görülemez.</li>
+<li><code>additional-path</code> (ADD-PATH): ADVPN'de spoke'un birden fazla yolu öğrenmesi için.</li>
+</ul>
+<div class="code"><div class="ttl"><span>BGP — hub (route reflector)</span><button class="copy">copy</button></div><pre>config router bgp
+    set as 65000
+    set router-id 10.255.255.1
+    set ibgp-multipath enable
+    set additional-path enable
+    set additional-path-select 4
+    config neighbor-group
+        edit "SPOKES"
+            set remote-as 65000
+            set route-reflector-client enable
+            set next-hop-self disable          <span class="c"># ADVPN: spoke'lar birbirinin tünel IP'sini görmeli</span>
+            set soft-reconfiguration enable
+            set additional-path both
+            set adv-additional-path 4
+        next
+    end
+    config neighbor-range
+        edit 1
+            set prefix 10.10.0.0 255.255.255.0  <span class="c"># overlay tünel IP aralığı</span>
+            set neighbor-group "SPOKES"
+        next
+    end
+    config network
+        edit 1
+            set prefix 10.0.0.0 255.255.0.0
+        next
+    end
+end</pre></div>
+<div class="code"><div class="ttl"><span>route-map örneği</span><button class="copy">copy</button></div><pre>config router route-map
+    edit "RM-IN-PREFER-ISP1"
+        config rule
+            edit 1
+                set match-community "65000:100"
+                set set-local-preference 200
+                set set-route-tag 10      <span class="c"># SD-WAN kuralında route-tag ile eşleşir</span>
+            next
+        end
+    next
+end</pre></div>
+<h3>Doğrula / debug</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>get router info bgp summary
+get router info bgp neighbors 10.10.0.2
+get router info bgp neighbors 10.10.0.2 advertised-routes
+get router info bgp neighbors 10.10.0.2 received-routes
+get router info bgp network 10.2.2.0/24
+execute router clear bgp all soft in
+execute router clear bgp ip 10.10.0.2 soft out
+diagnose ip router bgp all enable
+diagnose ip router bgp level info
+diagnose debug enable</pre></div>
+<div class="trap"><b>TUZAK —</b> Komşuluk "Established" ama rota RIB'de yok: next-hop erişilemez (recursive lookup), daha düşük distance'lı başka rota var, veya inbound route-map reddediyor. <code>get router info bgp network &lt;prefix&gt;</code> nedenini söyler.</div>
+<div class="trap"><b>TUZAK —</b> iBGP distance varsayılanı 200'dür; aynı prefix static (10) olarak da varsa BGP rotası hiç seçilmez.</div>
+<ul class="check" data-mod="bgp">
+<li><input type="checkbox" id="b1"><label for="b1">Hub'da neighbor-range ile dinamik iBGP RR kurdum</label></li>
+<li><input type="checkbox" id="b2"><label for="b2">Community + local-preference ile çıkış yolunu değiştirdim</label></li>
+<li><input type="checkbox" id="b3"><label for="b3">"Established ama rota yok" senaryosunu üretip çözdüm</label></li>
+<li><input type="checkbox" id="b4"><label for="b4">eBGP multihop + loopback peering kurdum</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 07 IPSEC ================= -->
+<section class="mod" id="ipsec" data-title="IPsec VPN">
+<header><span class="num">07</span><h2>IPsec VPN</h2><span class="tag">vpn</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Bilmen gerekenler</h3>
+<ul>
+<li><strong>IKEv1</strong> (main/aggressive) vs <strong>IKEv2</strong> — IKEv2'de EAP, daha az mesaj, yerleşik NAT-T/DPD. Aggressive mode sadece peer ID ile dialup ayrımı gerekiyorsa.</li>
+<li><strong>Route-based</strong> (phase1-interface) neredeyse her zaman; dinamik routing ve SD-WAN için zorunlu.</li>
+<li><strong>Dialup:</strong> <code>set type dynamic</code>. <code>net-device disable</code> → tek tünel arayüzü (ADVPN için gerekli ölçeklenebilir model), <code>add-route</code> ile otomatik rota.</li>
+<li>NAT-T (UDP 4500), DPD (<code>on-idle</code>/<code>on-demand</code>), rekey, PFS, faz 2 selector'leri.</li>
+<li><strong>Peer ID / localid</strong>: birden fazla dialup tünelini doğru phase1'e eşlemek için.</li>
+<li>Aggregate (<code>config system ipsec-aggregate</code>) ve redundant tüneller; SD-WAN üyesi olarak tüneller.</li>
+</ul>
+<div class="code"><div class="ttl"><span>site-to-site IKEv2</span><button class="copy">copy</button></div><pre>config vpn ipsec phase1-interface
+    edit "to-HQ"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256gcm-prfsha384 aes256-sha256
+        set dhgrp 20 21
+        set remote-gw 203.0.113.10
+        set psksecret ********
+        set dpd on-idle
+        set dpd-retryinterval 5
+    next
+end
+config vpn ipsec phase2-interface
+    edit "to-HQ-p2"
+        set phase1name "to-HQ"
+        set proposal aes256gcm
+        set dhgrp 20
+        set src-subnet 0.0.0.0 0.0.0.0
+        set dst-subnet 0.0.0.0 0.0.0.0
+        set auto-negotiate enable
+    next
+end</pre></div>
+<h3>Doğrula / debug</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>diagnose vpn ike gateway list
+diagnose vpn ike gateway list name to-HQ
+diagnose vpn tunnel list name to-HQ
+get vpn ipsec tunnel summary
+<span class="c"># IKE debug — FortiOS 7.4+ sözdizimi:</span>
+diagnose vpn ike log filter clear
+diagnose vpn ike log filter rem-addr4 203.0.113.10
+<span class="c"># eski sürümler: diagnose vpn ike log-filter dst-addr4 203.0.113.10</span>
+diagnose debug application ike -1
+diagnose debug enable
+<span class="c"># tüneli zorla yeniden kur:</span>
+diagnose vpn tunnel flush to-HQ
+diagnose vpn ike gateway clear name to-HQ</pre></div>
+<table>
+<tr><th>Debug'da gördüğün</th><th>Muhtemel neden</th></tr>
+<tr><td><code>no SA proposal chosen</code></td><td>Faz 1 veya faz 2 proposal / DH grubu uyuşmuyor</td></tr>
+<tr><td><code>authentication failed</code> / <code>probable pre-shared secret mismatch</code></td><td>PSK veya sertifika</td></tr>
+<tr><td><code>peer ID mismatch</code> / yanlış phase1'e düşme</td><td>localid / peerid, dialup eşlemesi</td></tr>
+<tr><td><code>negotiation timeout</code></td><td>UDP 500/4500 yolda engelli, yanlış remote-gw, routing</td></tr>
+<tr><td>Faz 1 up, faz 2 yok</td><td>Selector (quick mode) uyuşmazlığı, PFS uyuşmazlığı</td></tr>
+<tr><td>Tünel up, trafik yok</td><td>Rota yok, policy yok, MTU/fragmentation, RPF</td></tr>
+</table>
+<div class="trap"><b>TUZAK —</b> Tünel up ama büyük paketler (HTTPS, SMB) düşüyorsa: MTU/MSS. Policy'de <code>set tcp-mss-sender</code>/<code>tcp-mss-receiver</code> (örn. 1350) veya tünel arayüzünde MTU ayarı.</div>
+<ul class="check" data-mod="ipsec">
+<li><input type="checkbox" id="i1"><label for="i1">IKEv2 site-to-site + dialup (net-device disable) kurdum</label></li>
+<li><input type="checkbox" id="i2"><label for="i2">Proposal mismatch, PSK hatası ve peer ID hatasını debug'da tanıyabiliyorum</label></li>
+<li><input type="checkbox" id="i3"><label for="i3">NAT arkasındaki spoke ile NAT-T çalıştırdım</label></li>
+<li><input type="checkbox" id="i4"><label for="i4">MSS/MTU sorununu üretip çözdüm</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 08 ADVPN ================= -->
+<section class="mod" id="advpn" data-title="ADVPN">
+<header><span class="num">08</span><h2>ADVPN (hub & spoke + dinamik shortcut)</h2><span class="tag">sınav favorisi</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Mantık</h3>
+<ol>
+<li>Spoke1 → Spoke2 trafiği önce hub üzerinden geçer.</li>
+<li>Hub (<code>auto-discovery-sender</code>) spoke'lara <strong>shortcut offer</strong> gönderir.</li>
+<li>Spoke'lar (<code>auto-discovery-receiver</code>) doğrudan aralarında dinamik bir tünel (shortcut) kurar.</li>
+<li>Rota çözümü: ya BGP ile next-hop spoke'un tünel IP'si olarak öğrenilir (<code>next-hop-self disable</code> + RR), ya da <code>shortcut route</code> ile.</li>
+</ol>
+<div class="code"><div class="ttl"><span>hub phase1</span><button class="copy">copy</button></div><pre>config vpn ipsec phase1-interface
+    edit "HUB-ISP1"
+        set type dynamic
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set exchange-interface-ip enable
+        set add-route disable                <span class="c"># rotaları BGP verecek</span>
+        set auto-discovery-sender enable
+        set proposal aes256gcm-prfsha384
+        set dpd on-idle
+        set psksecret ********
+        set network-overlay enable
+        set network-id 1
+    next
+end
+config system interface
+    edit "HUB-ISP1"
+        set ip 10.10.0.254 255.255.255.255
+        set remote-ip 10.10.0.253 255.255.255.0
+    next
+end</pre></div>
+<div class="code"><div class="ttl"><span>spoke phase1</span><button class="copy">copy</button></div><pre>config vpn ipsec phase1-interface
+    edit "SPK-ISP1"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device enable
+        set exchange-interface-ip enable
+        set add-route disable
+        set auto-discovery-receiver enable
+        set remote-gw 203.0.113.10
+        set proposal aes256gcm-prfsha384
+        set psksecret ********
+        set network-overlay enable
+        set network-id 1
+    next
+end</pre></div>
+<div class="note"><b>ADVPN 2.0 —</b> FortiOS 7.4.x ile gelen yeni nesil ADVPN'de shortcut yol seçimi spoke'larda SD-WAN SLA bilgisine göre yapılır, BGP üzerindeki bağımlılık azalır. Hangi sürümde hangi komutların geldiğini kendi lab sürümünün Admin Guide'ından ("ADVPN 2.0") doğrula.</div>
+<h3>Doğrula</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>diagnose vpn ike gateway list           <span class="c"># shortcut tüneller "SPK-ISP1_0" gibi görünür</span>
+diagnose vpn tunnel list
+get router info bgp summary
+get router info routing-table bgp
+diagnose sys sdwan member                <span class="c"># shortcut SD-WAN'a nasıl yansıyor</span></pre></div>
+<div class="trap"><b>TUZAK —</b> Shortcut kurulmuyorsa: hub'da spoke→spoke trafiğine izin veren policy (aynı tünel arayüzü in/out) var mı? Spoke'lar UDP 500/4500 ile birbirine erişebiliyor mu? Hub'da <code>next-hop-self</code> açık mı?</div>
+<ul class="check" data-mod="advpn">
+<li><input type="checkbox" id="a1"><label for="a1">2 ISP'li hub + 2 spoke ADVPN, iBGP RR ile kurdum</label></li>
+<li><input type="checkbox" id="a2"><label for="a2">Spoke-spoke ping'de shortcut tünelin oluştuğunu gösterdim</label></li>
+<li><input type="checkbox" id="a3"><label for="a3">Shortcut oluşmama senaryosunu (policy / next-hop-self) üretip çözdüm</label></li>
+<li><input type="checkbox" id="a4"><label for="a4">Overlay tünelleri SD-WAN üyesi yaptım</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 09 SDWAN ================= -->
+<section class="mod" id="sdwan" data-title="SD-WAN">
+<header><span class="num">09</span><h2>SD-WAN</h2><span class="tag">sınav favorisi</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Bileşenler</h3>
+<ul>
+<li><strong>Zone & member:</strong> member'lar zone'lara atanır; firewall policy'ler zone üzerinden yazılır.</li>
+<li><strong>Performance SLA (health-check):</strong> ping/http/dns/tcp-echo... latency/jitter/packet-loss eşikleri. <code>update-static-route</code>, <code>update-cascade-interface</code> davranışları.</li>
+<li><strong>Kurallar (service):</strong> yukarıdan aşağı ilk eşleşen. Modlar: <code>manual</code>, <code>priority</code> (best quality), <code>sla</code> (lowest cost), <code>load-balance</code>. Hiçbiri eşleşmezse <strong>implicit rule</strong> (varsayılan: source-ip-based).</li>
+<li><strong>Kural için rota gerekir:</strong> member üzerinden hedefe geçerli bir rota yoksa kural o member'ı seçmez (<code>default</code> / <code>gateway</code> ayarları).</li>
+<li><strong>BGP entegrasyonu:</strong> SLA durumuna göre BGP'de route-map değiştirme (<code>config neighbor → set route-map-out-preferable</code> ve SD-WAN <code>neighbor</code> tablosu), route-tag ile kural eşleştirme.</li>
+</ul>
+<div class="code"><div class="ttl"><span>SD-WAN</span><button class="copy">copy</button></div><pre>config system sdwan
+    set status enable
+    config zone
+        edit "underlay"
+        next
+        edit "overlay"
+        next
+    end
+    config members
+        edit 1
+            set interface "port1"
+            set zone "underlay"
+            set gateway 203.0.113.1
+        next
+        edit 2
+            set interface "port2"
+            set zone "underlay"
+            set gateway 198.51.100.1
+            set cost 10
+        next
+        edit 3
+            set interface "SPK-ISP1"
+            set zone "overlay"
+        next
+    end
+    config health-check
+        edit "HC-INET"
+            set server "8.8.8.8" "1.1.1.1"
+            set protocol ping
+            set interval 500
+            set failtime 3
+            set recoverytime 5
+            set members 1 2
+            config sla
+                edit 1
+                    set latency-threshold 120
+                    set jitter-threshold 30
+                    set packetloss-threshold 2
+                next
+            end
+        next
+    end
+    config service
+        edit 1
+            set name "VOIP-best"
+            set mode priority
+            set dst "VOIP-SERVERS"
+            set health-check "HC-INET"
+            set link-cost-factor latency
+            set priority-members 1 2
+        next
+        edit 2
+            set name "WEB-lowest-cost"
+            set mode sla
+            set internet-service enable
+            set internet-service-name "Microsoft-Office365"
+            config sla
+                edit "HC-INET"
+                    set id 1
+                next
+            end
+            set priority-members 2 1
+        next
+    end
+end
+<span class="c"># SD-WAN için default route — member'ları tek tek değil zone/sdwan üzerinden:</span>
+config router static
+    edit 10
+        set sdwan-zone "underlay"
+    next
+end</pre></div>
+<h3>Doğrula</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>diagnose sys sdwan member
+diagnose sys sdwan health-check
+diagnose sys sdwan health-check status HC-INET
+diagnose sys sdwan service
+diagnose sys sdwan service 1
+diagnose sys sdwan neighbor
+diagnose firewall proute list
+diagnose debug application sdwan -1      <span class="c"># ya da: diagnose debug application link-monitor -1 (sürüme göre)</span></pre></div>
+<div class="trap"><b>TUZAK —</b> Kural doğru görünüyor ama trafik implicit kurala düşüyor: (1) üstteki daha genel bir kural önce eşleşiyor, (2) member üzerinden hedefe rota yok, (3) session kural değişikliğinden önce kurulmuş — session'ı temizle.</div>
+<div class="trap"><b>TUZAK —</b> Internet-service (ISDB) eşleşmesi ilk paketlerde DNS/uygulama bilgisi gelene kadar oturmayabilir; testte <code>curl</code> ile birkaç kez dene.</div>
+<ul class="check" data-mod="sdwan">
+<li><input type="checkbox" id="s1"><label for="s1">Zone'lu SD-WAN + iki health-check + üç kural modu (manual/priority/sla) kurdum</label></li>
+<li><input type="checkbox" id="s2"><label for="s2">netem ile SLA ihlali üretip kuralın member değiştirdiğini <code>diagnose sys sdwan service</code> ile gösterdim</label></li>
+<li><input type="checkbox" id="s3"><label for="s3">BGP route-tag ile SD-WAN kuralı eşleştirdim</label></li>
+<li><input type="checkbox" id="s4"><label for="s4">SLA'ye bağlı BGP route-map değişikliğini (neighbor tablosu) çalıştırdım</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 10 HA ================= -->
+<section class="mod" id="ha" data-title="HA, VDOM, transparent">
+<header><span class="num">10</span><h2>HA, VDOM ve transparent mode</h2><span class="tag">core</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>FGCP</h3>
+<ul>
+<li><strong>Primary seçimi (override disable):</strong> bağlı monitor arayüz sayısı → HA uptime → priority → serial. <strong>override enable</strong> ise priority, uptime'dan önce gelir.</li>
+<li>A-P vs A-A (A-A'da UTM yükü paylaşılır, sadece proxy/UTM session'ları).</li>
+<li><code>session-pickup</code>: failover'da session'lar korunur (varsayılan kapalı). UDP/ICMP için ayrı ayar.</li>
+<li>Heartbeat arayüzleri, <code>ha-mgmt-interfaces</code> (cihaz başına ayrı yönetim IP'si).</li>
+<li>Senkronize olmayan ayarlar: hostname, HA priority, ha-mgmt arayüzü vb.</li>
+</ul>
+<div class="code"><div class="ttl"><span>FGCP A-P</span><button class="copy">copy</button></div><pre>config system ha
+    set group-name "FCX-CL"
+    set mode a-p
+    set password ********
+    set hbdev "port9" 50 "port10" 50
+    set session-pickup enable
+    set override disable
+    set priority 200
+    set monitor "port1" "port2"
+    set ha-mgmt-status enable
+    config ha-mgmt-interfaces
+        edit 1
+            set interface "mgmt"
+            set gateway 192.168.100.1
+        next
+    end
+end</pre></div>
+<h3>FGSP & VRRP</h3>
+<ul>
+<li><strong>FGSP</strong>: bağımsız cihazlar arası session senkronizasyonu (asimetrik trafik, harici load balancer arkası). <code>config system standalone-cluster</code> (7.2+).</li>
+<li><strong>VRRP</strong>: arayüz bazlı sanal IP, üçüncü parti cihazlarla da çalışır.</li>
+</ul>
+<h3>VDOM</h3>
+<ul>
+<li><code>config system global → set vdom-mode multi-vdom</code>; root + tenant VDOM'lar, management VDOM.</li>
+<li><strong>Inter-VDOM link</strong> (<code>config system vdom-link</code>) — VDOM'lar arası routing.</li>
+<li><strong>Transparent mode</strong> VDOM: L2 köprü, yönetim IP'si (<code>manageip</code>), STP davranışı, forward-domain.</li>
+</ul>
+<h3>Doğrula</h3>
+<div class="code"><div class="ttl"><span>FortiGate CLI</span><button class="copy">copy</button></div><pre>get system ha status
+diagnose sys ha status
+diagnose sys ha checksum cluster
+diagnose sys ha checksum show root     <span class="c"># hangi tablo farklı?</span>
+diagnose sys ha checksum recalculate
+execute ha manage 1 admin               <span class="c"># diğer üyeye geç</span>
+execute ha synchronize start
+diagnose sys ha reset-uptime            <span class="c"># failover testi (override disable iken)</span>
+diagnose debug application hasync -1
+diagnose debug application hatalk -1</pre></div>
+<div class="trap"><b>TUZAK —</b> "Cluster out of sync": checksum'ları karşılaştır, farklı tabloyu bul. Çoğu zaman bir üyede elle yapılmış değişiklik ya da farklı firmware/lisans.</div>
+<ul class="check" data-mod="ha">
+<li><input type="checkbox" id="h1"><label for="h1">FGCP A-P kurdum; monitor arayüzü düşürüp failover test ettim</label></li>
+<li><input type="checkbox" id="h2"><label for="h2">override enable/disable davranış farkını gösterdim</label></li>
+<li><input type="checkbox" id="h3"><label for="h3">Out-of-sync senaryosunu checksum ile çözdüm</label></li>
+<li><input type="checkbox" id="h4"><label for="h4">Multi-VDOM + inter-VDOM link + bir transparent VDOM kurdum</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 11 FMG ================= -->
+<section class="mod" id="fmg" data-title="FortiManager & FortiAnalyzer">
+<header><span class="num">11</span><h2>FortiManager & FortiAnalyzer</h2><span class="tag">merkezi yönetim</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>FortiManager</h3>
+<ul>
+<li><strong>Cihaz ekleme:</strong> FGT → FMG (<code>config system central-management</code>) veya FMG → FGT (discover). Model device ile ZTP.</li>
+<li><strong>ADOM</strong>: versiyon bazlı, cihaz grupları. Workspace/ADOM lock modu.</li>
+<li><strong>Device DB vs Policy Package:</strong> cihaz seviyesi ayarlar ↔ policy & obje ayarları. Install sırasında ikisi birden gidebilir.</li>
+<li><strong>Provisioning templates:</strong> system, IPsec, SD-WAN (overlay template), static route, BGP/CLI şablonları.</li>
+<li><strong>Metadata variables</strong> (<code>$(var)</code>): CLI/Jinja şablonlarında cihaz başına değer — yüzlerce cihaza hatasız config.</li>
+<li><strong>Install preview</strong> ve <strong>revision history</strong>: ne gönderileceğini install'dan önce görmek zorundasın.</li>
+<li>Config durumu: <em>Synchronized / Modified / Out of sync / Auto-update</em>.</li>
+</ul>
+<div class="code"><div class="ttl"><span>FortiGate → FMG</span><button class="copy">copy</button></div><pre>config system central-management
+    set type fortimanager
+    set fmg "192.168.100.50"
+end
+get system central-management
+diagnose debug application fgfmd -1
+diagnose debug enable</pre></div>
+<div class="code"><div class="ttl"><span>CLI template (metadata ile)</span><button class="copy">copy</button></div><pre>config system interface
+    edit "port3"
+        set ip $(lan_ip) $(lan_mask)
+        set alias "LAN-$(branch_id)"
+    next
+end
+config router bgp
+    set router-id $(loopback_ip)
+end</pre></div>
+<div class="code"><div class="ttl"><span>FortiManager CLI</span><button class="copy">copy</button></div><pre>diagnose dvm device list
+diagnose dvm adom list
+diagnose debug application fgfmsd 255
+diagnose debug enable</pre></div>
+<h3>FortiAnalyzer</h3>
+<ul>
+<li>Log iletimi (<code>config log fortianalyzer setting</code>), OFTP, reliable logging, ADOM'lar.</li>
+<li>Event handler'lar, raporlar, FortiView, Security Fabric ile otomasyon (automation stitch tetikleme).</li>
+</ul>
+<div class="trap"><b>TUZAK —</b> Install hatası (<em>verification error</em>): FMG'deki obje cihazda zaten farklı tanımlı ya da cihazda elle değişiklik var. <strong>Retrieve</strong> + revision diff ile farkı bul; körlemesine "re-install" yapma.</div>
+<ul class="check" data-mod="fmg">
+<li><input type="checkbox" id="f1"><label for="f1">FGT'leri FMG'ye ekledim, ADOM oluşturdum, policy package install ettim</label></li>
+<li><input type="checkbox" id="f2"><label for="f2">Metadata değişkenli CLI template'i 2+ cihaza bastım</label></li>
+<li><input type="checkbox" id="f3"><label for="f3">SD-WAN overlay template ile ADVPN topolojisini FMG'den kurdum</label></li>
+<li><input type="checkbox" id="f4"><label for="f4">Install verification hatasını üretip çözdüm</label></li>
+<li><input type="checkbox" id="f5"><label for="f5">FAZ'a log gönderip event handler tanımladım</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 12 AUTH / ZTNA ================= -->
+<section class="mod" id="ztna" data-title="Kimlik doğrulama & ZTNA">
+<header><span class="num">12</span><h2>Kimlik doğrulama & ZTNA</h2><span class="tag">secure access</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Kimlik</h3>
+<ul>
+<li><strong>LDAP / RADIUS</strong> sunucuları, user group eşlemesi (LDAP group DN, RADIUS <code>Fortinet-Group-Name</code> VSA).</li>
+<li><strong>FSSO</strong>: Collector agent / DC agent / polling; FortiAuthenticator ile.</li>
+<li><strong>SAML</strong>: FortiGate SP, FortiAuthenticator / Entra ID IdP; ZTNA ve SSL-VPN/ZTNA için.</li>
+<li><strong>FortiToken</strong> ile MFA.</li>
+</ul>
+<div class="code"><div class="ttl"><span>Kimlik doğrulama testleri</span><button class="copy">copy</button></div><pre>diagnose test authserver ldap "LDAP-DC" kullanici Parola123
+diagnose test authserver radius "RAD-FAC" pap kullanici Parola123
+diagnose debug application fnbamd -1
+diagnose debug enable
+diagnose firewall auth list
+diagnose debug authd fsso list
+diagnose debug authd fsso server-status</pre></div>
+<h3>ZTNA</h3>
+<ul>
+<li><strong>Bileşenler:</strong> FortiClient EMS (tag'ler + posture), FortiClient (ZTNA agent), FortiGate (access proxy), opsiyonel IdP.</li>
+<li><strong>Akış:</strong> EMS tag'i (örn. "AV-up-to-date") → FortiGate'e Fabric connector ile → ZTNA server (access proxy) → ZTNA rule / full proxy policy'de tag + kullanıcı eşleşmesi.</li>
+<li><strong>HTTPS access proxy</strong> (web uygulamaları) vs <strong>TCP forwarding</strong> (RDP/SSH, FortiClient üzerinden tünel).</li>
+<li>Cihaz kimliği: EMS'nin imzaladığı istemci sertifikası.</li>
+</ul>
+<div class="code"><div class="ttl"><span>ZTNA doğrulama</span><button class="copy">copy</button></div><pre>diagnose endpoint record list
+diagnose firewall dynamic list           <span class="c"># EMS tag → IP eşlemeleri</span>
+diagnose test application fcnacd 2       <span class="c"># EMS connector durumu (sürüme göre seçenek değişebilir)</span>
+diagnose wad debug enable category all
+diagnose wad debug enable level verbose
+diagnose debug enable</pre></div>
+<div class="trap"><b>TUZAK —</b> ZTNA reddi çoğunlukla: EMS connector'ı "connected" değil, tag FortiGate'e ulaşmamış, istemci sertifikası EMS CA ile doğrulanamıyor, ya da kural sırası.</div>
+<ul class="check" data-mod="ztna">
+<li><input type="checkbox" id="z1"><label for="z1">LDAP + RADIUS (FortiAuthenticator) ile kullanıcı tabanlı policy kurdum</label></li>
+<li><input type="checkbox" id="z2"><label for="z2">FSSO ile şeffaf kimlik doğrulamayı çalıştırdım</label></li>
+<li><input type="checkbox" id="z3"><label for="z3">EMS + FortiClient + HTTPS access proxy ile ZTNA kurdum</label></li>
+<li><input type="checkbox" id="z4"><label for="z4">SAML IdP entegrasyonunu ZTNA'da kullandım</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 13 SECURITY ================= -->
+<section class="mod" id="security" data-title="Güvenlik profilleri & performans">
+<header><span class="num">13</span><h2>Güvenlik profilleri & performans</h2><span class="tag">ngfw</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Güvenlik profilleri</h3>
+<ul>
+<li><strong>Flow vs proxy:</strong> flow = IPS motoru, düşük gecikme; proxy = WAD, tam içerik (dosya tamponlama, bazı özellikler sadece proxy'de).</li>
+<li><strong>SSL inspection:</strong> certificate inspection vs deep inspection; CA güveni, exemption'lar, <code>untrusted-server-cert</code> davranışı.</li>
+<li><strong>Application control + ISDB</strong>, IPS sensor (filter/override), web filter (FortiGuard kategorileri, static URL filter), DNS filter.</li>
+<li>Policy modu: <strong>NGFW policy-based</strong> (security policy'de uygulama) vs profile-based.</li>
+</ul>
+<h3>Donanım hızlandırma & kaynak sorunları</h3>
+<ul>
+<li><strong>NP</strong> (network processor): session offload; <strong>CP</strong> (content processor): kripto/IPS hızlandırma.</li>
+<li>Offload'u engelleyenler: proxy inspection, bazı loglama, belirli tünel türleri, traffic shaping ayarları...</li>
+<li><strong>Conserve mode:</strong> bellek eşiği aşılınca proxy/UTM davranışı değişir (<code>av-failopen</code>).</li>
+</ul>
+<div class="code"><div class="ttl"><span>Performans</span><button class="copy">copy</button></div><pre>get system performance status
+diagnose sys top 2 30
+diagnose hardware sysinfo memory
+diagnose hardware sysinfo conserve
+get hardware nic port1
+diagnose npu np6 port-list                 <span class="c"># NP modeline göre np6 / np7 / np6xlite</span>
+diagnose sys session list | grep -i offload
+diagnose test application ipsmonitor 1
+diagnose sys kill 11 &lt;pid&gt;                  <span class="c"># sadece gerektiğinde, PID'i iyi kontrol et</span></pre></div>
+<ul class="check" data-mod="security">
+<li><input type="checkbox" id="g1"><label for="g1">Deep inspection + exemption listesi kurdum, sertifika hatasını çözdüm</label></li>
+<li><input type="checkbox" id="g2"><label for="g2">NGFW policy-based modda uygulama bazlı kural yazdım</label></li>
+<li><input type="checkbox" id="g3"><label for="g3">Bir session'ın offload olup olmadığını CLI'dan okudum</label></li>
+<li><input type="checkbox" id="g4"><label for="g4">Conserve mode belirtilerini ve komutlarını biliyorum</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 14 FABRIC / AUTOMATION ================= -->
+<section class="mod" id="fabric" data-title="Security Fabric & otomasyon">
+<header><span class="num">14</span><h2>Security Fabric & otomasyon</h2><span class="tag">fabric</span><span class="chev">▾</span></header>
+<div class="body">
+<ul>
+<li><strong>Fabric root + downstream</strong> FortiGate'ler, FortiAnalyzer zorunluluğu, Fabric connector'lar (EMS, SDN).</li>
+<li><strong>Automation stitch:</strong> trigger (örn. compromised host, event log, HA failover) → action (quarantine, e-posta, webhook, CLI script).</li>
+<li>Security Rating önerileri.</li>
+<li>REST API: API kullanıcısı, token, <code>/api/v2/cmdb/...</code> ve <code>/api/v2/monitor/...</code>.</li>
+</ul>
+<div class="code"><div class="ttl"><span>Automation stitch</span><button class="copy">copy</button></div><pre>config system automation-trigger
+    edit "HA-failover"
+        set event-type ha-failover
+    next
+end
+config system automation-action
+    edit "notify"
+        set action-type email
+        set email-to "noc@example.com"
+        set email-subject "HA failover %%log.devid%%"
+    next
+end
+config system automation-stitch
+    edit "ha-notify"
+        set trigger "HA-failover"
+        config actions
+            edit 1
+                set action "notify"
+            next
+        end
+    next
+end
+diagnose test application autod 1</pre></div>
+<div class="code"><div class="ttl"><span>REST API (Linux istemciden)</span><button class="copy">copy</button></div><pre>curl -sk -H "Authorization: Bearer $TOKEN" \
+  https://fgt.lab/api/v2/monitor/system/status
+curl -sk -H "Authorization: Bearer $TOKEN" \
+  "https://fgt.lab/api/v2/cmdb/firewall/address?vdom=root"</pre></div>
+<ul class="check" data-mod="fabric">
+<li><input type="checkbox" id="fa1"><label for="fa1">3 FortiGate'li Security Fabric + FAZ kurdum</label></li>
+<li><input type="checkbox" id="fa2"><label for="fa2">Compromised host → quarantine stitch'ini test ettim</label></li>
+<li><input type="checkbox" id="fa3"><label for="fa3">REST API ile obje okuyup oluşturdum</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 15 CHEAT ================= -->
+<section class="mod" id="cheat" data-title="CLI hile kağıdı">
+<header><span class="num">15</span><h2>CLI hile kağıdı (tek sayfa)</h2><span class="tag">referans</span><span class="chev">▾</span></header>
+<div class="body">
+<table>
+<tr><th>Konu</th><th>Komut</th></tr>
+<tr><td>Debug sıfırla</td><td><code>diagnose debug reset</code> · <code>diagnose debug disable</code></td></tr>
+<tr><td>Paket akışı</td><td><code>diagnose debug flow filter addr X</code> → <code>trace start 50</code> → <code>debug enable</code></td></tr>
+<tr><td>Sniffer</td><td><code>diagnose sniffer packet any 'host X' 4 0 l</code></td></tr>
+<tr><td>Session</td><td><code>diagnose sys session filter ...</code> · <code>list</code> · <code>clear</code></td></tr>
+<tr><td>Routing</td><td><code>get router info routing-table all|database|details X</code></td></tr>
+<tr><td>Policy route / SD-WAN</td><td><code>diagnose firewall proute list</code></td></tr>
+<tr><td>OSPF</td><td><code>get router info ospf neighbor</code></td></tr>
+<tr><td>BGP</td><td><code>get router info bgp summary</code> · <code>... neighbors X advertised-routes</code></td></tr>
+<tr><td>BFD</td><td><code>get router info bfd neighbor</code></td></tr>
+<tr><td>IPsec</td><td><code>diagnose vpn ike gateway list</code> · <code>diagnose vpn tunnel list</code></td></tr>
+<tr><td>IKE debug</td><td><code>diagnose vpn ike log filter rem-addr4 X</code> · <code>diagnose debug application ike -1</code></td></tr>
+<tr><td>SD-WAN</td><td><code>diagnose sys sdwan member|health-check|service|neighbor</code></td></tr>
+<tr><td>HA</td><td><code>get system ha status</code> · <code>diagnose sys ha checksum cluster</code></td></tr>
+<tr><td>Kimlik</td><td><code>diagnose test authserver ldap S U P</code> · <code>diagnose debug application fnbamd -1</code></td></tr>
+<tr><td>FSSO</td><td><code>diagnose debug authd fsso list</code></td></tr>
+<tr><td>ZTNA</td><td><code>diagnose endpoint record list</code> · <code>diagnose firewall dynamic list</code></td></tr>
+<tr><td>FMG bağlantısı</td><td><code>get system central-management</code> · <code>diagnose debug application fgfmd -1</code></td></tr>
+<tr><td>Performans</td><td><code>get system performance status</code> · <code>diagnose sys top</code></td></tr>
+<tr><td>Bellek</td><td><code>diagnose hardware sysinfo conserve</code></td></tr>
+<tr><td>Config arama</td><td><code>show | grep -f &lt;kelime&gt;</code> · <code>show full-configuration</code></td></tr>
+</table>
+<div class="note"><b>İPUCU —</b> <code>show | grep -f bgp</code> eşleşen satırı <em>bulunduğu config bloğuyla birlikte</em> gösterir — büyük config'lerde hatayı bulmanın en hızlı yolu.</div>
+</div>
+</section>
+
+<!-- ================= 16 SENARYOLAR ================= -->
+<section class="mod" id="scenarios" data-title="Troubleshooting senaryoları">
+<header><span class="num">16</span><h2>Troubleshooting senaryoları (kendini test et)</h2><span class="tag">pratik</span><span class="chev">▾</span></header>
+<div class="body">
+<p>Önce kendin düşün, sonra tıklayıp cevaba bak.</p>
+<details class="qa"><summary>Spoke1 → Spoke2 ping çalışıyor ama hep hub üzerinden gidiyor, shortcut hiç oluşmuyor.</summary><div><p>Kontrol: hub phase1'de <code>auto-discovery-sender enable</code>, spoke'larda <code>auto-discovery-receiver enable</code>; hub'da aynı tünel arayüzü için in→out policy; spoke'lar arası UDP 500/4500 erişimi; BGP'de hub <code>next-hop-self disable</code> (spoke diğer spoke'un tünel IP'sini next-hop olarak görmeli). <code>diagnose debug application ike -1</code> ile shortcut-offer/query mesajlarını izle.</p></div></details>
+<details class="qa"><summary>OSPF komşuluğu IPsec tüneli üzerinden ExStart'ta takılı kalıyor.</summary><div><p>MTU uyuşmazlığı. Tünel arayüzlerinin MTU'sunu eşitle (veya kök nedeni düzelt). <code>mtu-ignore</code> son çare. Ayrıca tünelde <code>network-type point-to-point</code> kullan.</p></div></details>
+<details class="qa"><summary>SD-WAN kuralı VoIP'i port1'e yönlendirmeli ama trafik port2'den çıkıyor.</summary><div><p><code>diagnose sys sdwan service</code> ile kuralın seçtiği member'a bak. Olasılıklar: üstte daha genel bir kural var; port1 üzerinden hedefe rota yok; port1 SLA'yi ihlal ediyor; session eski — <code>diagnose sys session clear</code> (filtreyle!). <code>debug flow</code>'da hangi proute ID'nin eşleştiğini gör.</p></div></details>
+<details class="qa"><summary>BGP Established, ama 10.2.2.0/24 routing tablosunda yok.</summary><div><p><code>get router info bgp network 10.2.2.0/24</code>: next-hop erişilemiyor mu (recursive), "not best" mi, inbound route-map reddediyor mu? Aynı prefix daha düşük distance ile (static/OSPF) varsa BGP rotası RIB'e girmez. <code>received-routes</code> için <code>soft-reconfiguration</code> gerekir.</p></div></details>
+<details class="qa"><summary>IPsec tüneli up, ping çalışıyor ama web sayfaları yarım yükleniyor.</summary><div><p>Klasik MTU/MSS. Policy'de <code>set tcp-mss-sender 1350</code> ve <code>set tcp-mss-receiver 1350</code>, ya da tünel arayüzünde MTU düşür. Sniffer ile büyük paketlerin DF bitli olup ICMP "frag needed" alıp almadığına bak.</p></div></details>
+<details class="qa"><summary>HA cluster "out of sync" ve failover sonrası bazı policy'ler eksik.</summary><div><p><code>diagnose sys ha checksum cluster</code> ile farklı VDOM'u, <code>checksum show &lt;vdom&gt;</code> ile farklı tabloyu bul. Firmware/lisans eşit mi kontrol et. Gerekirse <code>checksum recalculate</code> ve <code>execute ha synchronize start</code>.</p></div></details>
+<details class="qa"><summary>FortiManager install "verification error" veriyor.</summary><div><p>Cihazda FMG dışı değişiklik yapılmış ya da obje çakışması var. Revision history'de diff al, gerekiyorsa cihazdan <strong>retrieve</strong> et, policy package'i düzelt, install preview'a bak, sonra install.</p></div></details>
+<details class="qa"><summary>ZTNA kuralı kullanıcıyı reddediyor, ama kullanıcı doğru grupta.</summary><div><p>EMS connector durumu, tag'in FortiGate'e gelip gelmediği (<code>diagnose firewall dynamic list</code>), istemci sertifikası doğrulaması ve kural sırası. <code>diagnose wad debug</code> ile access proxy kararını izle.</p></div></details>
+<details class="qa"><summary>debug flow çıktısında "reverse path check fail, drop".</summary><div><p>Dönüş rotası paketin geldiği arayüzü göstermiyor. Yedek rotayı tabloya al (aynı distance + yüksek priority), asimetrik yolu düzelt, ya da bilinçli olarak arayüzde <code>src-check disable</code> (son çare — güvenlik etkisini bil).</p></div></details>
+</div>
+</section>
+
+<!-- ================= 17 STRATEJİ ================= -->
+<section class="mod" id="strategy" data-title="Sınav günü stratejisi">
+<header><span class="num">17</span><h2>Sınav günü stratejisi</h2><span class="tag">zaman</span><span class="chev">▾</span></header>
+<div class="body">
+<ol>
+<li><strong>İlk 15 dakika:</strong> tüm görevleri oku, topolojiyi kağıda çiz, bağımlılıkları işaretle (örn. ADVPN olmadan SD-WAN overlay görevi yapılamaz).</li>
+<li><strong>Puan / zaman:</strong> önce bağımlılığı olmayan ve hızlı biten görevler. Takıldığın görevde 15–20 dakika sınırı koy, not al, geç.</li>
+<li><strong>Kısmi puan var:</strong> bir görevin %70'ini yapmak, hiç yapmamaktan iyidir.</li>
+<li><strong>Her görevden sonra doğrula:</strong> görev "ping çalışsın" diyorsa ping'i sen de at; "X kuralı eşleşsin" diyorsa <code>diagnose sys sdwan service</code> ile göster.</li>
+<li><strong>Bir şeyi bozma:</strong> önceki görevlerin çalışan ayarlarını değiştirirken dikkat; sonradan kontrol listesiyle hepsini yeniden doğrula.</li>
+<li><strong>Dokümantasyon:</strong> izin verilen dokümanları (Admin Guide, CLI Reference) hızlı aramayı önceden çalış. Ezber yerine "nerede bulurum" bilgisi.</li>
+<li><strong>Son 20 dakika:</strong> config'leri kaydet, tüm görevlerin doğrulamalarını tekrar çalıştır.</li>
+</ol>
+<ul class="check" data-mod="strategy">
+<li><input type="checkbox" id="st1"><label for="st1">Sınavın güncel kurallarını (süre, izin verilen doküman, teslim şekli) resmi sayfadan okudum</label></li>
+<li><input type="checkbox" id="st2"><label for="st2">Kendi doğrulama kontrol listemi hazırladım</label></li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 18 KAYNAKLAR ================= -->
+<section class="mod" id="sources" data-title="Kaynaklar">
+<header><span class="num">18</span><h2>Kaynaklar</h2><span class="tag">linkler</span><span class="chev">▾</span></header>
+<div class="body">
+<h3>Resmi</h3>
+<ul>
+<li><a href="https://www.fortinet.com/nse-training-update" target="_blank" rel="noopener">Fortinet NSE program güncellemesi (2026)</a></li>
+<li><a href="https://training.fortinet.com/local/staticpage/view.php?page=fcx_cybersecurity" target="_blank" rel="noopener">Fortinet Certified Expert — resmi sayfa</a></li>
+<li><a href="https://training.fortinet.com/" target="_blank" rel="noopener">Fortinet Training Institute</a></li>
+<li><a href="https://docs.fortinet.com/product/fortigate/" target="_blank" rel="noopener">FortiGate / FortiOS dokümantasyonu</a> — Administration Guide, CLI Reference</li>
+<li><a href="https://docs.fortinet.com/document/fortigate/7.4.0/parallel-path-processing-life-of-a-packet/86811/packet-flow-ingress-and-egress-fortigates-without-network-processor-offloading" target="_blank" rel="noopener">Life of a packet</a></li>
+<li><a href="https://docs.fortinet.com/document/fortigate/7.4.0/sd-wan-architecture-for-enterprise/468641/advpn" target="_blank" rel="noopener">SD-WAN Architecture for Enterprise — ADVPN</a></li>
+<li><a href="https://docs.fortinet.com/product/fortimanager/" target="_blank" rel="noopener">FortiManager dokümantasyonu</a></li>
+<li><a href="https://community.fortinet.com/" target="_blank" rel="noopener">Fortinet Community — Troubleshooting Tip makaleleri</a></li>
+</ul>
+<h3>Topluluk</h3>
+<ul>
+<li><a href="https://fcxstudy.group/" target="_blank" rel="noopener">fcxstudy.group</a> — deneyim yazıları, NSE 8 v4 değişiklik notları</li>
+<li><a href="index.html">FCX Study TR portalı</a> — boşluk analizi ve debug hile kağıdı</li>
+</ul>
+</div>
+</section>
+
+<footer>
+<p>// FCX Study TR — topluluk çalışma notu. Fortinet ile resmi bağlantısı yoktur. Komutlar FortiOS 7.4/7.6 temel alınarak yazıldı; sürümünde farklılık olabilir, lab'da doğrula.</p>
+<p>// ilerlemen bu tarayıcıda saklanır · <a href="#" id="resetProgress">ilerlemeyi sıfırla</a></p>
+</footer>
+
+</div></main>
+</div>
+
+<button class="btn" id="toTop" aria-label="Yukarı">↑ top</button>
+
+<script>
+(function(){
+  const KEY='fcx-guide-progress-v1', OPEN_KEY='fcx-guide-closed-v1';
+  const mods=[...document.querySelectorAll('section.mod')];
+  const boxes=[...document.querySelectorAll('.check input[type=checkbox]')];
+  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  const closed=new Set(JSON.parse(localStorage.getItem(OPEN_KEY)||'[]'));
+  document.getElementById('statTotal').textContent=boxes.length;
+  document.getElementById('statQa').textContent=document.querySelectorAll('details.qa').length;
+
+  // TOC
+  const toc=document.getElementById('toc');
+  const groups=[['Başlangıç',['sinav','plan','lab']],['Teknik modüller',['packet','routing','ospf','bgp','ipsec','advpn','sdwan','ha','fmg','ztna','security','fabric']],['Referans & pratik',['cheat','scenarios','strategy','sources']]];
+  groups.forEach(([g,ids])=>{
+    const h=document.createElement('h4');h.textContent=g;toc.appendChild(h);
+    ids.forEach(id=>{const s=document.getElementById(id);if(!s)return;
+      const a=document.createElement('a');a.href='#'+id;a.dataset.id=id;
+      a.innerHTML='<span>'+s.querySelector('.num').textContent+' '+s.dataset.title+'</span><small></small>';
+      a.addEventListener('click',()=>{s.classList.remove('closed');saveClosed();document.getElementById('side').classList.remove('open');});
+      toc.appendChild(a);});
+  });
+
+  // progress
+  boxes.forEach(b=>{b.checked=!!saved[b.id];b.addEventListener('change',()=>{saved[b.id]=b.checked;localStorage.setItem(KEY,JSON.stringify(saved));update();});});
+  function update(){
+    const done=boxes.filter(b=>b.checked).length;
+    const p=boxes.length?Math.round(done*100/boxes.length):0;
+    document.getElementById('barFill').style.width=p+'%';
+    document.getElementById('pct').textContent=p+'%';
+    mods.forEach(m=>{const bs=[...m.querySelectorAll('.check input')];const a=toc.querySelector('a[data-id="'+m.id+'"]');if(!a)return;
+      const d=bs.filter(b=>b.checked).length;a.querySelector('small').textContent=bs.length?d+'/'+bs.length:'';
+      a.classList.toggle('done',bs.length>0&&d===bs.length);});
+  }
+  update();
+  document.getElementById('resetProgress').addEventListener('click',e=>{e.preventDefault();if(confirm('Tüm işaretler silinsin mi?')){boxes.forEach(b=>{b.checked=false;});localStorage.removeItem(KEY);for(const k in saved)delete saved[k];update();}});
+
+  // collapse
+  mods.forEach(m=>{if(closed.has(m.id))m.classList.add('closed');m.querySelector('header').addEventListener('click',()=>{m.classList.toggle('closed');saveClosed();});});
+  function saveClosed(){localStorage.setItem(OPEN_KEY,JSON.stringify(mods.filter(m=>m.classList.contains('closed')).map(m=>m.id)));}
+  document.getElementById('toggleAll').addEventListener('click',()=>{const anyOpen=mods.some(m=>!m.classList.contains('closed'));mods.forEach(m=>m.classList.toggle('closed',anyOpen));saveClosed();});
+
+  // copy buttons
+  document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',()=>{
+    const pre=btn.closest('.code').querySelector('pre');
+    const txt=[...pre.childNodes].map(n=>n.nodeType===1&&n.classList.contains('c')?'':n.textContent).join('').replace(/[ \t]+\n/g,'\n').trim();
+    const done=()=>{btn.textContent='copied ✓';setTimeout(()=>btn.textContent='copy',1400);};
+    if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,()=>fallback(txt,done));else fallback(txt,done);
+  }));
+  function fallback(t,cb){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');cb();}catch(e){}ta.remove();}
+
+  // search
+  const search=document.getElementById('search');
+  search.addEventListener('input',()=>{
+    const q=search.value.trim().toLowerCase();
+    document.querySelectorAll('mark').forEach(mk=>mk.replaceWith(mk.textContent));
+    mods.forEach(m=>{
+      if(!q){m.classList.remove('hidden');return;}
+      const hit=m.textContent.toLowerCase().includes(q);
+      m.classList.toggle('hidden',!hit);
+      if(hit){m.classList.remove('closed');highlight(m.querySelector('.body'),q);}
+    });
+    toc.querySelectorAll('a').forEach(a=>{const s=document.getElementById(a.dataset.id);a.classList.toggle('hidden',s.classList.contains('hidden'));});
+  });
+  function highlight(root,q){
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('pre,mark,script')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+    nodes.forEach(n=>{const i=n.textContent.toLowerCase().indexOf(q);if(i<0)return;
+      const r=n.splitText(i);r.splitText(q.length);const mk=document.createElement('mark');mk.textContent=r.textContent;r.replaceWith(mk);});
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==search){e.preventDefault();search.focus();}if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));search.blur();}});
+
+  // scrollspy
+  const links=()=>[...toc.querySelectorAll('a')];
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links().forEach(a=>a.classList.toggle('active',a.dataset.id===en.target.id));}});},{rootMargin:'-80px 0px -70% 0px'});
+  mods.forEach(m=>io.observe(m));
+
+  // mobile + top
+  document.getElementById('menuBtn').addEventListener('click',()=>document.getElementById('side').classList.toggle('open'));
+  const tt=document.getElementById('toTop');
+  addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>600),{passive:true});
+  tt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+})();
+</script>
+</body>
+</html>
